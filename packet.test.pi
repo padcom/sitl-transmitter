@@ -38,7 +38,24 @@ function aValueIsHeldToWhatAChannelCanSay(): void {
 }
 
 function aFrameSurvivesThePacket(): void {
-  const frame = [1000, 1500, 2000, 1500, 1100, 1900, 0, 0, 1000, 1000, 2000, 1000, 1000, 1000, 1000, 2000]
+  const frame = [
+    1000,
+    1500,
+    2000,
+    1500,
+    1100,
+    1900,
+    0,
+    0,
+    1000,
+    1000,
+    2000,
+    1000,
+    1000,
+    1000,
+    1000,
+    2000
+  ]
   expect(text(frameOfPacket(packetOf(frame)))).toBe(text(frame))
 }
 
@@ -54,8 +71,14 @@ function aLongFrameIsCutAndAPacketOfAnotherSizeHasNoFrame(): void {
 describe("the packet", () => {
   it("is 32 bytes whatever the frame", aPacketIsThirtyTwoBytes)
   it("has the channels as little-endian uint16, in order", theChannelsAreLittleEndianInOrder)
-  it("has 0 for a channel the frame does not have: SITL keeps its value", aChannelThatIsNotThereIsZeroForSitlToIgnore)
+  it(
+    "has 0 for a channel the frame does not have: SITL keeps its value",
+    aChannelThatIsNotThereIsZeroForSitlToIgnore
+  )
   it("holds a value to 0..65535", aValueIsHeldToWhatAChannelCanSay)
   it("carries a frame through and back", aFrameSurvivesThePacket)
-  it("cuts a long frame, and a packet of another size carries no frame", aLongFrameIsCutAndAPacketOfAnotherSizeHasNoFrame)
+  it(
+    "cuts a long frame, and a packet of another size carries no frame",
+    aLongFrameIsCutAndAPacketOfAnotherSizeHasNoFrame
+  )
 })

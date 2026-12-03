@@ -122,7 +122,11 @@ export function config(throttleLow: bool = false, rudderArm: bool = false): Conf
 }
 
 /// A machine that has seen its pad, been told go, and passed the gate (10 right reads): the next tick sends.
-export function sendingMachine(clock: Clock, throttleLow: bool = false, rudderArm: bool = false): Machine {
+export function sendingMachine(
+  clock: Clock,
+  throttleLow: bool = false,
+  rudderArm: bool = false
+): Machine {
   const machine = new Machine(config(throttleLow, rudderArm))
   machine.padOpened()
   machine.start()

@@ -88,10 +88,25 @@ async function theSocketCanBeMade(): Promise<void> throws Error {
 }
 
 describe("the sender", () => {
-  it("sends a frame as one datagram of 32 bytes to the destination", aFrameArrivesAsOneDatagramOfThirtyTwoBytes)
-  it("keeps the order of the frames and the rate they are sent at", framesArriveInOrderAtAboutTheRateTheyAreSent)
-  it("takes an address as it is and resolves a name once", aLiteralIsTakenAsItIsAndANameIsResolvedOnce)
-  it("says exit 5 and the name for a host that cannot be resolved", aHostThatCannotBeResolvedIsExitFiveWithTheName)
-  it("refuses a broadcast or multicast address (exit 2)", aBroadcastOrMulticastAddressIsRefusedWithCodeTwo)
+  it(
+    "sends a frame as one datagram of 32 bytes to the destination",
+    aFrameArrivesAsOneDatagramOfThirtyTwoBytes
+  )
+  it(
+    "keeps the order of the frames and the rate they are sent at",
+    framesArriveInOrderAtAboutTheRateTheyAreSent
+  )
+  it(
+    "takes an address as it is and resolves a name once",
+    aLiteralIsTakenAsItIsAndANameIsResolvedOnce
+  )
+  it(
+    "says exit 5 and the name for a host that cannot be resolved",
+    aHostThatCannotBeResolvedIsExitFiveWithTheName
+  )
+  it(
+    "refuses a broadcast or multicast address (exit 2)",
+    aBroadcastOrMulticastAddressIsRefusedWithCodeTwo
+  )
   it("makes its socket", theSocketCanBeMade)
 })

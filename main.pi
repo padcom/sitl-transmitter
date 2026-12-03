@@ -2,7 +2,7 @@
 // `app.pi`: the arguments, the terminal, the clock, stdout and stderr, and the keyboard and the signals as a `Control`.
 import { args, exit, stdin } from "std/process"
 import { delay } from "std/timers"
-import { monotonicUs } from "padcom/pico-gamepad"
+import { monotonicUs } from "padcom/pikoc-gamepad"
 import { execute } from "./app"
 import { Control, Out, Time } from "./runner"
 import { block, isTerminal, terminated } from "./signals"
@@ -75,7 +75,9 @@ async function main(): Promise<void> throws Error {
     listen(control)
   }
   watchSignals(control)
-  exit((await execute(args, interactive, new Stdout(), new Stderr(), new RealTime(), control)) as i32)
+  exit(
+    (await execute(args, interactive, new Stdout(), new Stderr(), new RealTime(), control)) as i32
+  )
 }
 
 await main()

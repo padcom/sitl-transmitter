@@ -89,7 +89,13 @@ export function emptyFrame(): int[] {
 /// The 16 pulses for a read of the pad. `axes` and `buttons` are what the pad says now (axes -1..1, buttons pressed or not); a
 /// channel the layout does not give, or a value the read does not have, stays 0. `yawChannel` is the RC channel whose axis is held
 /// to `-yawLimit..yawLimit` first (1.0 for no limit): the yaw clamp of the start gate.
-export function frameOf(layout: Layout, axes: f64[], buttons: bool[], yawChannel: int, yawLimit: f64): int[] {
+export function frameOf(
+  layout: Layout,
+  axes: f64[],
+  buttons: bool[],
+  yawChannel: int,
+  yawLimit: f64
+): int[] {
   const frame = emptyFrame()
   for (let i = 0; i < layout.channelOfAxis.length && i < axes.length; i++) {
     const channel = layout.channelOfAxis[i]

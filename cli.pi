@@ -1,6 +1,13 @@
-// The command line (section 4 of the plan) as a pico-commander program: every flag, its default and its range. `app.pi` gives it its
+// The command line (section 4 of the plan) as a pikoc-commander program: every flag, its default and its range. `app.pi` gives it its
 // output and its action; this file only declares it, and turns what it read into `Options`.
-import { Command, InvalidArgumentError, Option, Parser, Value, Values } from "padcom/pico-commander"
+import {
+  Command,
+  InvalidArgumentError,
+  Option,
+  Parser,
+  Value,
+  Values
+} from "padcom/pikoc-commander"
 import { NAME, versionLine } from "./version"
 
 /// Everything the command line can say.
@@ -102,25 +109,61 @@ export function createProgram(): Command {
   const program = new Command()
   program
     .name(NAME)
-    .description("Reads one gamepad or radio and sends its channels, as a receiver would, to ArduPilot SITL's UDP RC input (SITL only: never a vehicle).")
+    .description(
+      "Reads one gamepad or radio and sends its channels, as a receiver would, to ArduPilot SITL's UDP RC input (SITL only: never a vehicle)."
+    )
     .version(versionLine(), "--version", "print the name and the version")
     .helpOption("-h, --help", "show this help")
     .showHelpAfterError(`(${NAME} --help lists the options)`)
     .option("--list", "list the pads (index, name, id, path, axes, buttons) and exit")
-    .option("--pad <n|id|text>", "the list index, the exact id (1209:4f54) or a part of the name (default: the only pad)")
+    .option(
+      "--pad <n|id|text>",
+      "the list index, the exact id (1209:4f54) or a part of the name (default: the only pad)"
+    )
     .option("--instance <n>", `SITL instance (-I n), 0..${MAX_INSTANCE}: port = 5501 + 10 n, only where SITL derives its RC port from -I`, wholeNumber(0, MAX_INSTANCE), 0)
-    .option("--port <p>", "UDP port 1024..65535; wins over --instance (default: 5501)", wholeNumber(1024, 65535))
-    .option("--host <ip|name>", "where SITL runs, e.g. a virtual machine; resolved once at start", host, "127.0.0.1")
+    .option(
+      "--port <p>",
+      "UDP port 1024..65535; wins over --instance (default: 5501)",
+      wholeNumber(1024, 65535)
+    )
+    .option(
+      "--host <ip|name>",
+      "where SITL runs, e.g. a virtual machine; resolved once at start",
+      host,
+      "127.0.0.1"
+    )
     .option("--rate <hz>", "send rate 10..100", wholeNumber(10, 100), 50)
-    .option("--offset <n>", "channel offset 0..8: pad channel k goes to RC channel k + offset", wholeNumber(0, 8), 0)
-    .option("--sticks <r,p,t,y>", "the RC channels of roll, pitch, throttle, yaw: the vehicle's RCMAP_*", sticks, "1,2,3,4")
-    .addOption(new Option("--throttle-rest <rest>", "where the throttle rests").choices(["centre", "low"]).default("centre"))
+    .option(
+      "--offset <n>",
+      "channel offset 0..8: pad channel k goes to RC channel k + offset",
+      wholeNumber(0, 8),
+      0
+    )
+    .option(
+      "--sticks <r,p,t,y>",
+      "the RC channels of roll, pitch, throttle, yaw: the vehicle's RCMAP_*",
+      sticks,
+      "1,2,3,4"
+    )
+    .addOption(
+      new Option(
+        "--throttle-rest <rest>",
+        "where the throttle rests"
+      ).choices(["centre", "low"]).default("centre")
+    )
     .option("--rudder-arm", "lift the yaw hold, so that the sticks can arm and disarm")
     .option("--go", "no \"press Enter\" (required when stdin is not a terminal)")
     .option("--fake-pad <file>", "read the pad from a script (JSON Lines) instead of a device")
-    .option("--exit-after <s>", "end (after the neutral frame) after s seconds, 1..86400", wholeNumber(1, 86400))
+    .option(
+      "--exit-after <s>",
+      "end (after the neutral frame) after s seconds, 1..86400",
+      wholeNumber(1, 86400)
+    )
     .option("--quiet", "no status line")
-    .option("--verbose", "once a second, the first 8 channels of the last packet and how many were sent")
+    .option(
+      "--verbose",
+      "once a second, the first 8 channels of the last packet and how many were sent"
+    )
     .addHelpText("after", `
 Ends with q + Enter (or Ctrl-C where the platform lets it).
 
@@ -143,7 +186,9 @@ export function optionsOf(opts: Values): Options {
   options.host = opts.string("host") ?? "127.0.0.1"
   options.rate = opts.int("rate") ?? 50
   options.offset = opts.int("offset") ?? 0
-  options.sticks = (opts.string("sticks") ?? "1,2,3,4").split(",").map((channel: string): int => int.parse(channel) ?? 0)
+  options.sticks = (opts.string("sticks") ?? "1,2,3,4").split(",").map(
+    (channel: string): int => int.parse(channel) ?? 0
+  )
   options.throttleLow = opts.string("throttleRest") == "low"
   options.rudderArm = opts.bool("rudderArm")
   options.go = opts.bool("go")

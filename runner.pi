@@ -41,7 +41,13 @@ function channels(frame: int[]): string {
 
 /// The once-a-second line: the state in words (what it waits for, and what blocks it), the sticks as they read now, the packets, and where
 /// they go.
-function statusLine(machine: Machine, name: string, sticks: string, last: int[], destination: string): string {
+function statusLine(
+  machine: Machine,
+  name: string,
+  sticks: string,
+  last: int[],
+  destination: string
+): string {
   const target = `sending to ${destination}: for ArduPilot SITL only`
   const seen = if (sticks == "") "" else `, sticks ${sticks}`
   if (machine.state == WAITING) {
@@ -80,7 +86,13 @@ async function openPad(source: Source, clock: Time): Promise<string> throws Erro
 }
 
 /// What the program says before it sends: the pad, its channels, where it sends and what it holds.
-function banner(options: Options, source: Source, layout: Layout, destination: string, out: Out): void {
+function banner(
+  options: Options,
+  source: Source,
+  layout: Layout,
+  destination: string,
+  out: Out
+): void {
   out.line(`pad: ${source.name()} (${source.id()}): ${source.axes()} axes, ${source.buttons()} buttons`)
   out.line(`axes -> RC channels ${1 + options.offset}..${source.axes() + options.offset}, buttons -> the channels after them`)
   if (layout.droppedAxes > 0 || layout.droppedButtons > 0) {
@@ -92,7 +104,15 @@ function banner(options: Options, source: Source, layout: Layout, destination: s
 
 /// Runs until the person quits, the time is up, the start is refused or ... the end of the program. `destination` is "host:port" as it
 /// is said to the person. Returns the exit code: 0 normal, 3 no pad, 4 refused, 5 the network.
-export async function run(options: Options, source: Source, sink: Sink, clock: Time, out: Out, control: Control, destination: string): Promise<int> throws Error {
+export async function run(
+  options: Options,
+  source: Source,
+  sink: Sink,
+  clock: Time,
+  out: Out,
+  control: Control,
+  destination: string
+): Promise<int> throws Error {
   const code = await openPad(source, clock)
   if (code != "") {
     out.line(noPadMessage(code))
@@ -191,7 +211,12 @@ export async function run(options: Options, source: Source, sink: Sink, clock: T
   return result
 }
 
-async function endNeutral(machine: Machine, sink: Sink, clock: Time, out: Out): Promise<void> throws Error {
+async function endNeutral(
+  machine: Machine,
+  sink: Sink,
+  clock: Time,
+  out: Out
+): Promise<void> throws Error {
   try {
     await sink.send(machine.neutral())
     await clock.wait(NEUTRAL_GAP_MS)

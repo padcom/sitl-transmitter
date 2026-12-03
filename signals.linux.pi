@@ -1,4 +1,4 @@
-// Ending on Ctrl-C and `kill` without losing the neutral frame, and knowing whether stdin is a terminal (Linux). Pico's standard library
+// Ending on Ctrl-C and `kill` without losing the neutral frame, and knowing whether stdin is a terminal (Linux). Pikoc's standard library
 // cannot catch a signal (the runtime's default action ends the process at once, and SITL would keep the last sticks), so the signals
 // are BLOCKED and polled: `sigprocmask` holds SIGINT, SIGTERM and SIGHUP back, and `sigpending` says each tick whether one came. No
 // callback is needed. A signal blocked in this thread is delivered to no other thread of the process only if the runtime's own threads
@@ -49,7 +49,8 @@ export function terminated(): bool {
   if (sigemptyset(addr(set)) != 0 || sigpending(addr(set)) != 0) {
     return false
   }
-  return sigismember(addr(set), SIGINT as c_int) == 1 || sigismember(addr(set), SIGTERM as c_int) == 1 || sigismember(addr(set), SIGHUP as c_int) == 1
+  return sigismember(addr(set), SIGINT as c_int) == 1 ||
+    sigismember(addr(set), SIGTERM as c_int) == 1 || sigismember(addr(set), SIGHUP as c_int) == 1
 }
 
 /// Sends this process a signal (for the test of `block`).

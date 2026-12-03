@@ -4,6 +4,10 @@ import { describe, it, expect } from "std/test"
 import { delay } from "std/timers"
 import { SIGINT, SIGTERM, block, isTerminal, signalSelf, terminated } from "./signals.linux"
 
+// (first of all, as `main` does: the test runner makes threads of its own before a test starts, and one that did not block the
+// signals would take them and end this process)
+block()
+
 async function nothingIsPendingBeforeAnythingIsSent(): Promise<void> throws Error {
   expect(block()).toBe(true)
   expect(terminated()).toBe(false)
@@ -34,7 +38,10 @@ function theTerminalCheckAnswersWithoutFailing(): void {
 
 describe("the signals", () => {
   it("are not pending before one is sent", nothingIsPendingBeforeAnythingIsSent)
-  it("hold back a SIGTERM sent to the process, which is seen as pending", aSigtermThatIsBlockedDoesNotEndTheProcessAndIsSeenPending)
+  it(
+    "hold back a SIGTERM sent to the process, which is seen as pending",
+    aSigtermThatIsBlockedDoesNotEndTheProcessAndIsSeenPending
+  )
   it("hold back a SIGINT too", aSigintToo)
   it("are not a reason to fail the terminal check", theTerminalCheckAnswersWithoutFailing)
 })

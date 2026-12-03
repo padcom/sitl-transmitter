@@ -1,6 +1,14 @@
-// A real pad through pico-gamepad as a `Source`: chosen once from the list (`pickPad`), and opened again by the SAME id after a loss, never
+// A real pad through pikoc-gamepad as a `Source`: chosen once from the list (`pickPad`), and opened again by the SAME id after a loss, never
 // another pad. Its readings are `PadState`s: axes already -1..1 by the range the device declares, buttons pressed or not.
-import { Pad, PadError, PadInfo, PadSystem, defaultSystem, listPads, openPad } from "padcom/pico-gamepad"
+import {
+  Pad,
+  PadError,
+  PadInfo,
+  PadSystem,
+  defaultSystem,
+  listPads,
+  openPad
+} from "padcom/pikoc-gamepad"
 import { Reading } from "./gate"
 import { Source } from "./source"
 

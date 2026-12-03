@@ -64,7 +64,9 @@ function aReadBeforeOpenIsNull(): void {
 
 function aLineThatIsNotJsonOrGoesBackInTimeIsAProblemWithItsNumber(): void {
   expect(readScript(`{"t": 0}\n{oops`).problem.startsWith("line 2: ")).toBe(true)
-  expect(readScript(`{"t": 500}\n{"t": 400}`).problem).toBe("line 2: t goes back in time (400 after 500)")
+  expect(readScript(`{"t": 500}\n{"t": 400}`).problem).toBe(
+    "line 2: t goes back in time (400 after 500)"
+  )
   expect(readScript(`{"axes": [0]}`).problem.startsWith("line 1: ")).toBe(true)
 }
 
@@ -75,9 +77,18 @@ function anEmptyScriptIsAPadWithNothing(): void {
 
 describe("the fake pad", () => {
   it("is as big as the longest list in the script", theSizeOfThePadIsThatOfTheLongestList)
-  it("is the state the script has reached, null being unchanged, the last state holding", theStateIsWhatTheScriptHasReachedAndNullIsUnchanged)
-  it("reads null once it is gone, and cannot be opened until it is back", aPadThatIsGoneReadsNullAndIsNotThereToOpen)
+  it(
+    "is the state the script has reached, null being unchanged, the last state holding",
+    theStateIsWhatTheScriptHasReachedAndNullIsUnchanged
+  )
+  it(
+    "reads null once it is gone, and cannot be opened until it is back",
+    aPadThatIsGoneReadsNullAndIsNotThereToOpen
+  )
   it("reads null before it is opened", aReadBeforeOpenIsNull)
-  it("says which line of a script is wrong", aLineThatIsNotJsonOrGoesBackInTimeIsAProblemWithItsNumber)
+  it(
+    "says which line of a script is wrong",
+    aLineThatIsNotJsonOrGoesBackInTimeIsAProblemWithItsNumber
+  )
   it("may be a script with no lines", anEmptyScriptIsAPadWithNothing)
 })

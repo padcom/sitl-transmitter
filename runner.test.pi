@@ -58,7 +58,9 @@ async function aRunSendsFramesAtTheRateAfterTheGateAndTheNeutralFrameTwiceAtTheE
   const n = r.sink.frames.length
   // (2 s at 50 Hz is 100 ticks, 10 of them at the gate, then the 2 neutral frames)
   expect(n > 80 && n < 96).toBe(true)
-  expect(text(r.sink.frames[0])).toBe("1500,1500,1500,1500,1500,1500,1500,1500,1000,1000,1000,1000,1000,1000,1000,1000")
+  expect(text(r.sink.frames[0])).toBe(
+    "1500,1500,1500,1500,1500,1500,1500,1500,1000,1000,1000,1000,1000,1000,1000,1000"
+  )
   expect(text(r.sink.frames[n - 1])).toBe(NEUTRAL)
   expect(text(r.sink.frames[n - 2])).toBe(NEUTRAL)
   expect(r.sink.at[n - 1] - r.sink.at[n - 2]).toBe(20)
@@ -232,7 +234,8 @@ async function theStatusLineIsSaidOnceASecondUnlessQuiet(): Promise<void> throws
   // (every status line says where it goes, and that it is for SITL only)
   let withDestination = 0
   for (const s of loud.said.said) {
-    if (s.startsWith("sending: fake pad") && s.endsWith("sending to 127.0.0.1:5501: for ArduPilot SITL only")) {
+    if (s.startsWith("sending: fake pad") &&
+        s.endsWith("sending to 127.0.0.1:5501: for ArduPilot SITL only")) {
       withDestination += 1
     }
   }
@@ -265,16 +268,27 @@ async function theStatusLineSaysWhatTheRunWaitsForAndWhatBlocksIt(): Promise<voi
   const stuck = new Run()
   const options = goOptions(3)
   options.quiet = false
-  await stuck.go(options, sourceOf(`{"t": 0, "axes": [0, 0, -1.0, 0, 0, 0, 0, 0], "buttons": [0, 0, 0, 0, 0, 0, 0, 0]}`))
+  await stuck.go(
+    options,
+    sourceOf(`{"t": 0, "axes": [0, 0, -1.0, 0, 0, 0, 0, 0], "buttons": [0, 0, 0, 0, 0, 0, 0, 0]}`)
+  )
   expect(stuck.sink.frames.length).toBe(0)
-  expect(stuck.said.has("gate: waiting for rest, 0/10 reads right (throttle is not in the middle: -1.00), sticks roll +0.00 pitch +0.00 throttle -1.00 yaw +0.00; no packet is sent yet; sending to 127.0.0.1:5501: for ArduPilot SITL only")).toBe(true)
+  expect(
+    stuck.said.has(
+      "gate: waiting for rest, 0/10 reads right (throttle is not in the middle: -1.00), sticks roll +0.00 pitch +0.00 throttle -1.00 yaw +0.00; no packet is sent yet; sending to 127.0.0.1:5501: for ArduPilot SITL only"
+    )
+  ).toBe(true)
   // (without Enter: it says that is what it waits for)
   const ready = new Run()
   const asking = goOptions(2)
   asking.go = false
   asking.quiet = false
   await ready.go(asking, sourceOf(REST))
-  expect(ready.said.has("ready: nothing is sent until you press Enter (or start with --go), sticks roll +0.00 pitch +0.00 throttle +0.00 yaw +0.00; sending to 127.0.0.1:5501: for ArduPilot SITL only")).toBe(true)
+  expect(
+    ready.said.has(
+      "ready: nothing is sent until you press Enter (or start with --go), sticks roll +0.00 pitch +0.00 throttle +0.00 yaw +0.00; sending to 127.0.0.1:5501: for ArduPilot SITL only"
+    )
+  ).toBe(true)
 }
 
 async function verbosePrintsTheFirstEightChannelsOfTheLastPacketOnceASecond(): Promise<void> throws Error {
@@ -291,13 +305,20 @@ async function verbosePrintsTheFirstEightChannelsOfTheLastPacketOnceASecond(): P
     }
   }
   expect(verbose).toBe(3)
-  expect(last.includes("sent, the last one CH1..CH8 1500 1500 1500 1500 1500 1500 1500 1500")).toBe(true)
-  expect(last.includes("is it listening on 127.0.0.1:5501? check with: ss -ulpn | grep arducopter")).toBe(true)
+  expect(
+    last.includes("sent, the last one CH1..CH8 1500 1500 1500 1500 1500 1500 1500 1500")
+  ).toBe(true)
+  expect(
+    last.includes("is it listening on 127.0.0.1:5501? check with: ss -ulpn | grep arducopter")
+  ).toBe(true)
   // (at a gate that never passes, it says that nothing was sent)
   const stuck = new Run()
   const blocked = goOptions(2)
   blocked.verbose = true
-  await stuck.go(blocked, sourceOf(`{"t": 0, "axes": [0.9, 0, 0, 0, 0, 0, 0, 0], "buttons": [0, 0, 0, 0, 0, 0, 0, 0]}`))
+  await stuck.go(
+    blocked,
+    sourceOf(`{"t": 0, "axes": [0.9, 0, 0, 0, 0, 0, 0, 0], "buttons": [0, 0, 0, 0, 0, 0, 0, 0]}`)
+  )
   expect(stuck.said.has("packets: 0 sent, none yet (gate)")).toBe(true)
   // (without --verbose there is none; --quiet silences the status line but not --verbose)
   const quiet = new Run()
@@ -308,15 +329,39 @@ async function verbosePrintsTheFirstEightChannelsOfTheLastPacketOnceASecond(): P
 }
 
 describe("a run", () => {
-  it("says in the status line what it waits for and what blocks the gate", theStatusLineSaysWhatTheRunWaitsForAndWhatBlocksIt)
-  it("prints the first 8 channels of the last packet once a second with --verbose", verbosePrintsTheFirstEightChannelsOfTheLastPacketOnceASecond)
-  it("does not take a tick that is late at --rate 10 for a stall", atTheSlowestRateALateTickIsNotAStall)
-  it("sends frames at the rate after the gate, and the neutral frame twice at the end", aRunSendsFramesAtTheRateAfterTheGateAndTheNeutralFrameTwiceAtTheEnd)
-  it("sends nothing while a stick is off, and the gate says which", nothingIsSentWhileAStickIsOffAndTheGateSaysWhich)
-  it("that never passes the gate sends nothing, not even the neutral frame", aRunThatNeverPassesTheGateSendsNothingNotEvenTheNeutralFrame)
+  it(
+    "says in the status line what it waits for and what blocks the gate",
+    theStatusLineSaysWhatTheRunWaitsForAndWhatBlocksIt
+  )
+  it(
+    "prints the first 8 channels of the last packet once a second with --verbose",
+    verbosePrintsTheFirstEightChannelsOfTheLastPacketOnceASecond
+  )
+  it(
+    "does not take a tick that is late at --rate 10 for a stall",
+    atTheSlowestRateALateTickIsNotAStall
+  )
+  it(
+    "sends frames at the rate after the gate, and the neutral frame twice at the end",
+    aRunSendsFramesAtTheRateAfterTheGateAndTheNeutralFrameTwiceAtTheEnd
+  )
+  it(
+    "sends nothing while a stick is off, and the gate says which",
+    nothingIsSentWhileAStickIsOffAndTheGateSaysWhich
+  )
+  it(
+    "that never passes the gate sends nothing, not even the neutral frame",
+    aRunThatNeverPassesTheGateSendsNothingNotEvenTheNeutralFrame
+  )
   it("waits for Enter without --go", withoutGoItWaitsForEnter)
-  it("sends nothing and owes nothing when Enter never comes", withoutAnEnterNothingIsSentAndNothingIsOwed)
-  it("gives one neutral frame for an unplugged pad, and the gate again (not Enter) when it is back", aPadThatIsUnpluggedGivesOneNeutralFrameAndThenTheGateAgainWithoutEnter)
+  it(
+    "sends nothing and owes nothing when Enter never comes",
+    withoutAnEnterNothingIsSentAndNothingIsOwed
+  )
+  it(
+    "gives one neutral frame for an unplugged pad, and the gate again (not Enter) when it is back",
+    aPadThatIsUnpluggedGivesOneNeutralFrameAndThenTheGateAgainWithoutEnter
+  )
   it("ends with the neutral frame twice when the person quits", quitEndsItWithTheNeutralFrameTwice)
   it("says the status once a second unless --quiet", theStatusLineIsSaidOnceASecondUnlessQuiet)
 })
@@ -324,6 +369,9 @@ describe("a run", () => {
 describe("a run that cannot start or go on", () => {
   it("refuses a stick on a button with code 4", aStickMappedToAButtonIsRefusedWithCodeFour)
   it("is code 3 with a hint when there is no pad", noPadIsCodeThreeWithAHint)
-  it("tries a refused pad for two seconds, then code 3, and never says the input group", aPadThatIsRefusedIsTriedForTwoSecondsThenCodeThreeAndNeverTheInputGroup)
+  it(
+    "tries a refused pad for two seconds, then code 3, and never says the input group",
+    aPadThatIsRefusedIsTriedForTwoSecondsThenCodeThreeAndNeverTheInputGroup
+  )
   it("is code 5 when the sink fails", aSinkThatFailsIsCodeFive)
 })
