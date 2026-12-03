@@ -1,24 +1,24 @@
 # sitl-transmitter
 
 A pass-through virtual transmitter for [ArduPilot SITL](https://ardupilot.org/dev/docs/sitl-simulator-software-in-the-loop.html).
-It reads one USB gamepad or radio through [pico-gamepad](https://github.com/padcom/pico-gamepad) and writes its channels, as a
+It reads one USB gamepad or radio through [pikoc-gamepad](https://github.com/aplaline/pikoc-gamepad) and writes its channels, as a
 receiver would, to SITL's UDP RC input. SITL keeps the last values for ever (its simulated receiver re-sends them at 50 Hz, with no
 timeout), so the vehicle behaves as if a transmitter were switched on; **the vehicle's own `RCMAP_*`, `RCn_REVERSED`, `RCn_DZ` and
 `RCn_MIN/TRIM/MAX` do all the role mapping, inversion and dead zones.** There is **no mapping, no calibration and no profile** here.
 
-**What it is not:** it cannot fly the app's built-in simulator (that has no RC input), it is Linux only (pico-gamepad's only backend),
+**What it is not:** it cannot fly the app's built-in simulator (that has no RC input), it is Linux only (pikoc-gamepad's only backend),
 and it knows nothing of the vehicle: not its mode, not whether it is armed or on the ground.
 
 ## Build
 
-It needs `pico` 0.10.1 or later on the `PATH`; `pico` fetches the two dependencies, [pico-gamepad](https://github.com/padcom/pico-gamepad)
-and [pico-commander](https://github.com/padcom/pico-commander) (which reads the command line), at the tags `project.json` pins:
+It needs `pikoc` 0.15.0 or later on the `PATH`; `pikoc` fetches the two dependencies, [pikoc-gamepad](https://github.com/aplaline/pikoc-gamepad)
+and [pikoc-commander](https://github.com/aplaline/pikoc-commander) (which reads the command line), at the tags `project.json` pins:
 
 ```
-pico build main.pi -o sitl-transmitter
+pikoc build main.pi -o sitl-transmitter
 ```
 
-Without building: `pico run main.pi -- <options>`.
+Without building: `pikoc run main.pi -- <options>`.
 
 ## First run
 
@@ -83,7 +83,7 @@ hold: do not rely on it where that matters.
 ### Ending
 
 `q` + Enter, the end of input at a terminal, `--exit-after <s>`, and **Ctrl-C / `kill` (SIGINT, SIGTERM, SIGHUP) on Linux** end it
-with **the neutral frame sent twice, 20 ms apart**. (Pico cannot catch a signal, so the program blocks them and looks for one every
+with **the neutral frame sent twice, 20 ms apart**. (Pikoc cannot catch a signal, so the program blocks them and looks for one every
 20 ms; `signals.linux.test.pi` is the proof that a blocked signal sent to the process does not end it. The look happens between ticks, so while
 the program waits in a name lookup (`--host`) or in the two-second retry of a pad that the desktop has not yet given access to, **Ctrl-C does
 nothing until that wait is over**; nothing has been sent by then.) **A run that never passed the
@@ -124,7 +124,7 @@ that it has RC input (or watch the channels in the app's Setup > Radio).
 
 ## Options
 
-The command line is read by pico-commander, so it behaves as a commander.js program does: `--flag=value` works too, a misspelt
+The command line is read by pikoc-commander, so it behaves as a commander.js program does: `--flag=value` works too, a misspelt
 option is answered with "(Did you mean …?)", and `-h`/`--help` shows the help (as wide as the terminal).
 
 ```
@@ -160,9 +160,9 @@ sitl-transmitter --fake-pad examples/hover.jsonl --go --exit-after 10
 
 ## Tests
 
-`pico fmt --check . && pico lint . && pico test .`. No hardware is needed: the pad is pico-gamepad's fake system or a script, the
+`pikoc fmt --check . && pikoc lint . && pikoc test .`. No hardware is needed: the pad is pikoc-gamepad's fake system or a script, the
 network is the loopback address with a receiver of the tests' own, and the loop runs on a clock that only moves when it waits. CI runs
-them on Linux (x64, arm64), macOS and Windows with a literal `PICO_VERSION` (`signals.linux.pi`, the one Linux-only file, is replaced off Linux by `signals.pi`).
+them on Linux (x64, arm64), macOS and Windows with a literal `PIKOC_VERSION` (`signals.linux.pi`, the one Linux-only file, is replaced off Linux by `signals.pi`).
 
 ## License
 

@@ -1,8 +1,8 @@
 // What the program does, from the arguments to the exit code, with everything it touches handed in (the pad system, the time, the places
 // that say things, the control): `main.pi` only hands in the real ones. Exit codes: 0 normal end, 2 usage error, 3 no pad or no access,
 // 4 the start was refused, 5 the UDP socket or the host.
-import { PadSystem, defaultSystem, listPads } from "padcom/pico-gamepad"
-import { CommanderError } from "padcom/pico-commander"
+import { PadSystem, defaultSystem, listPads } from "padcom/pikoc-gamepad"
+import { CommanderError } from "padcom/pikoc-commander"
 import { Options, createProgram, optionsOf } from "./cli"
 import { DeviceSource, listLine, pickPad } from "./devicesource"
 import { FakeSource, readScript } from "./fakepad"
@@ -15,7 +15,9 @@ import { readText } from "std/fs"
 async function list(system: PadSystem, out: Out): Promise<void> throws Error {
   const pads = await listPads(system)
   if (pads.length == 0) {
-    out.line("no gamepad found (a radio shows up when it is plugged in; on Linux the desktop gives you access to it)")
+    out.line(
+      "no gamepad found (a radio shows up when it is plugged in; on Linux the desktop gives you access to it)"
+    )
   }
   for (let i = 0; i < pads.length; i++) {
     out.line(listLine(i, pads[i]))
@@ -28,7 +30,13 @@ class Chosen {
   public code: int = 0
 }
 
-async function choose(padText: string, fakePad: string, system: PadSystem, err: Out, out: Out): Promise<Chosen> throws Error {
+async function choose(
+  padText: string,
+  fakePad: string,
+  system: PadSystem,
+  err: Out,
+  out: Out
+): Promise<Chosen> throws Error {
   const chosen = new Chosen()
   if (fakePad != "") {
     let text = ""
@@ -70,7 +78,15 @@ class Outcome {
 }
 
 /// Runs the program. `interactive` is whether stdin is a terminal; `control` is what the keyboard and the signals set while it runs.
-export async function execute(args: string[], interactive: bool, out: Out, err: Out, time: Time, control: Control, system: PadSystem = defaultSystem()): Promise<int> throws Error {
+export async function execute(
+  args: string[],
+  interactive: bool,
+  out: Out,
+  err: Out,
+  time: Time,
+  control: Control,
+  system: PadSystem = defaultSystem()
+): Promise<int> throws Error {
   const outcome = new Outcome()
   const program = createProgram()
     .exitOverride()
@@ -85,7 +101,10 @@ export async function execute(args: string[], interactive: bool, out: Out, err: 
         return
       }
       if (!interactive && !options.go) {
-        cmd.error("error: stdin is not a terminal: there is nobody to press Enter. Start it with --go (it then sends as soon as the sticks are at rest)", { exitCode: 4, code: "sitl.notInteractive" })
+        cmd.error(
+          "error: stdin is not a terminal: there is nobody to press Enter. Start it with --go (it then sends as soon as the sticks are at rest)",
+          { exitCode: 4, code: "sitl.notInteractive" }
+        )
       }
       outcome.code = await start(options, out, err, time, control, system)
     })
@@ -99,7 +118,14 @@ export async function execute(args: string[], interactive: bool, out: Out, err: 
 }
 
 /// Sends from the pad the options choose to the host and port they name, until the run ends: its exit code.
-async function start(options: Options, out: Out, err: Out, time: Time, control: Control, system: PadSystem): Promise<int> throws Error {
+async function start(
+  options: Options,
+  out: Out,
+  err: Out,
+  time: Time,
+  control: Control,
+  system: PadSystem
+): Promise<int> throws Error {
   const chosen = await choose(options.pad, options.fakePad, system, err, out)
   if (chosen.source == null) {
     return chosen.code

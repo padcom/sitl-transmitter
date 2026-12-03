@@ -1,6 +1,6 @@
 // The commander program: every flag and its default, the ranges, the precedence of --port over --instance, --host, and the help.
 import { describe, it, expect } from "std/test"
-import { Command, CommanderError } from "padcom/pico-commander"
+import { Command, CommanderError } from "padcom/pikoc-commander"
 import { Options, addressProblem, createProgram, optionsOf } from "./cli"
 import { digits } from "./devicesource"
 
@@ -56,7 +56,33 @@ function theDefaultsAreThoseOfThePlan(): void {
 }
 
 function everyFlagIsRead(): void {
-  const o = read(["--pad", "1209:4f54", "--instance", "2", "--host", "192.168.1.20", "--rate", "25", "--offset", "3", "--sticks", "2, 1,4,3", "--throttle-rest", "low", "--rudder-arm", "--go", "--fake-pad", "x.jsonl", "--exit-after", "30", "--quiet", "--verbose", "--list"])
+  const o = read(
+    [
+      "--pad",
+      "1209:4f54",
+      "--instance",
+      "2",
+      "--host",
+      "192.168.1.20",
+      "--rate",
+      "25",
+      "--offset",
+      "3",
+      "--sticks",
+      "2, 1,4,3",
+      "--throttle-rest",
+      "low",
+      "--rudder-arm",
+      "--go",
+      "--fake-pad",
+      "x.jsonl",
+      "--exit-after",
+      "30",
+      "--quiet",
+      "--verbose",
+      "--list"
+    ]
+  )
   expect(`${o.pad}|${o.instance}|${o.portOf()}|${o.host}|${o.rate}|${o.offset}|${o.sticks.join(",")}|${o.throttleLow}|${o.rudderArm}|${o.go}|${o.fakePad}|${o.exitAfter}|${o.quiet}|${o.verbose}|${o.list}`).toBe(
     "1209:4f54|2|5521|192.168.1.20|25|3|2,1,4,3|true|true|true|x.jsonl|30|true|true|true",
   )
@@ -74,17 +100,33 @@ function anExplicitPortWinsOverTheInstance(): void {
 }
 
 function theRangesAreChecked(): void {
-  expect(errorOf(["--rate", "9"])).toBe(invalid("--rate <hz>", "9", "It wants a whole number from 10 to 100."))
+  expect(errorOf(["--rate", "9"])).toBe(
+    invalid("--rate <hz>", "9", "It wants a whole number from 10 to 100.")
+  )
   expect(ok(["--rate", "10"])).toBe("ok")
   expect(ok(["--rate", "100"])).toBe("ok")
-  expect(errorOf(["--rate", "101"])).toBe(invalid("--rate <hz>", "101", "It wants a whole number from 10 to 100."))
-  expect(errorOf(["--offset", "9"])).toBe(invalid("--offset <n>", "9", "It wants a whole number from 0 to 8."))
-  expect(errorOf(["--port", "1023"])).toBe(invalid("--port <p>", "1023", "It wants a whole number from 1024 to 65535."))
-  expect(errorOf(["--port", "65536"])).toBe(invalid("--port <p>", "65536", "It wants a whole number from 1024 to 65535."))
+  expect(errorOf(["--rate", "101"])).toBe(
+    invalid("--rate <hz>", "101", "It wants a whole number from 10 to 100.")
+  )
+  expect(errorOf(["--offset", "9"])).toBe(
+    invalid("--offset <n>", "9", "It wants a whole number from 0 to 8.")
+  )
+  expect(errorOf(["--port", "1023"])).toBe(
+    invalid("--port <p>", "1023", "It wants a whole number from 1024 to 65535.")
+  )
+  expect(errorOf(["--port", "65536"])).toBe(
+    invalid("--port <p>", "65536", "It wants a whole number from 1024 to 65535.")
+  )
   expect(ok(["--port", "1024"])).toBe("ok")
-  expect(errorOf(["--exit-after", "0"])).toBe(invalid("--exit-after <s>", "0", "It wants a whole number from 1 to 86400."))
-  expect(errorOf(["--rate", "fast"])).toBe(invalid("--rate <hz>", "fast", "It wants a whole number from 10 to 100."))
-  expect(errorOf(["--rate", "-5"])).toBe(invalid("--rate <hz>", "-5", "It wants a whole number from 10 to 100."))
+  expect(errorOf(["--exit-after", "0"])).toBe(
+    invalid("--exit-after <s>", "0", "It wants a whole number from 1 to 86400.")
+  )
+  expect(errorOf(["--rate", "fast"])).toBe(
+    invalid("--rate <hz>", "fast", "It wants a whole number from 10 to 100.")
+  )
+  expect(errorOf(["--rate", "-5"])).toBe(
+    invalid("--rate <hz>", "-5", "It wants a whole number from 10 to 100.")
+  )
   expect(ok(["--rate", "9"])).toBe("commander.invalidArgument 1")
 }
 
@@ -92,8 +134,12 @@ function anInstanceIsAcceptedWhilePortStaysUnder65535(): void {
   expect(read(["--instance", "99"]).portOf()).toBe(6491)
   expect(read(["--instance", "1000"]).portOf()).toBe(15501)
   expect(read(["--instance", "6003"]).portOf()).toBe(65531)
-  expect(errorOf(["--instance", "6004"])).toBe(invalid("--instance <n>", "6004", "It wants a whole number from 0 to 6003."))
-  expect(errorOf(["--instance", "-1"])).toBe(invalid("--instance <n>", "-1", "It wants a whole number from 0 to 6003."))
+  expect(errorOf(["--instance", "6004"])).toBe(
+    invalid("--instance <n>", "6004", "It wants a whole number from 0 to 6003.")
+  )
+  expect(errorOf(["--instance", "-1"])).toBe(
+    invalid("--instance <n>", "-1", "It wants a whole number from 0 to 6003.")
+  )
 }
 
 function sticksOutsideOneToSixteenAndDuplicatesAreRefused(): void {
@@ -101,25 +147,57 @@ function sticksOutsideOneToSixteenAndDuplicatesAreRefused(): void {
   for (const bad of ["0,2,3,4", "1,2,3,17", "1,2,3", "1,2,3,4,5", "1,2,a,4"]) {
     expect(errorOf(["--sticks", bad])).toBe(invalid("--sticks <r,p,t,y>", bad, four))
   }
-  expect(errorOf(["--sticks", "1,2,3,3"])).toBe(invalid("--sticks <r,p,t,y>", "1,2,3,3", "It wants four different channels."))
-  expect(errorOf(["--sticks", "4,4,4,4"])).toBe(invalid("--sticks <r,p,t,y>", "4,4,4,4", "It wants four different channels."))
+  expect(errorOf(["--sticks", "1,2,3,3"])).toBe(
+    invalid("--sticks <r,p,t,y>", "1,2,3,3", "It wants four different channels.")
+  )
+  expect(errorOf(["--sticks", "4,4,4,4"])).toBe(
+    invalid("--sticks <r,p,t,y>", "4,4,4,4", "It wants four different channels.")
+  )
   expect(read(["--sticks", "16,15,14,13"]).sticks.join(",")).toBe("16,15,14,13")
 }
 
 function theThrottleRestIsCentreOrLow(): void {
   expect(read(["--throttle-rest", "centre"]).throttleLow).toBe(false)
   expect(read(["--throttle-rest", "low"]).throttleLow).toBe(true)
-  expect(errorOf(["--throttle-rest", "high"])).toBe(invalid("--throttle-rest <rest>", "high", "Allowed choices are centre, low."))
+  expect(errorOf(["--throttle-rest", "high"])).toBe(
+    invalid("--throttle-rest <rest>", "high", "Allowed choices are centre, low.")
+  )
 }
 
 function aHostIsAnIpOrANameButNotABroadcastOrMulticast(): void {
   expect(ok(["--host", "192.168.1.20"])).toBe("ok")
   expect(ok(["--host", "sitl-vm.local"])).toBe("ok")
-  expect(errorOf(["--host", "255.255.255.255"])).toBe(invalid("--host <ip|name>", "255.255.255.255", "It is the broadcast address: name the host that runs SITL."))
-  expect(errorOf(["--host", "224.0.0.1"])).toBe(invalid("--host <ip|name>", "224.0.0.1", "It is a multicast address: name the host that runs SITL."))
-  expect(errorOf(["--host", "239.255.255.250"])).toBe(invalid("--host <ip|name>", "239.255.255.250", "It is a multicast address: name the host that runs SITL."))
-  expect(errorOf(["--host", "0.0.0.0"])).toBe(invalid("--host <ip|name>", "0.0.0.0", "It is the address 0.0.0.0: name the host that runs SITL."))
-  expect(errorOf(["--host", "::1"])).toBe(invalid("--host <ip|name>", "::1", "It is an IPv6 address: use an IPv4 address or a name."))
+  expect(errorOf(["--host", "255.255.255.255"])).toBe(
+    invalid(
+      "--host <ip|name>",
+      "255.255.255.255",
+      "It is the broadcast address: name the host that runs SITL."
+    )
+  )
+  expect(errorOf(["--host", "224.0.0.1"])).toBe(
+    invalid(
+      "--host <ip|name>",
+      "224.0.0.1",
+      "It is a multicast address: name the host that runs SITL."
+    )
+  )
+  expect(errorOf(["--host", "239.255.255.250"])).toBe(
+    invalid(
+      "--host <ip|name>",
+      "239.255.255.250",
+      "It is a multicast address: name the host that runs SITL."
+    )
+  )
+  expect(errorOf(["--host", "0.0.0.0"])).toBe(
+    invalid(
+      "--host <ip|name>",
+      "0.0.0.0",
+      "It is the address 0.0.0.0: name the host that runs SITL."
+    )
+  )
+  expect(errorOf(["--host", "::1"])).toBe(
+    invalid("--host <ip|name>", "::1", "It is an IPv6 address: use an IPv4 address or a name.")
+  )
   expect(errorOf(["--host", ""])).toBe(invalid("--host <ip|name>", "", "No host."))
   expect(addressProblem("223.255.255.255")).toBe("")
   expect(addressProblem("240.0.0.1")).toBe("")
@@ -136,7 +214,9 @@ function aMissingValueAnUnknownFlagAndAValueOnAFlagWithoutOneAreUsageErrors(): v
   } catch (e: CommanderError) {
     expect(e.code).toBe("commander.unknownOption")
   }
-  expect(probe.err).toBe("error: unknown option '--verbos'\n(Did you mean --verbose?)\n(sitl-transmitter --help lists the options)\n")
+  expect(probe.err).toBe(
+    "error: unknown option '--verbos'\n(Did you mean --verbose?)\n(sitl-transmitter --help lists the options)\n"
+  )
 }
 
 function helpAndVersionAreCommanders(): void {
@@ -147,10 +227,30 @@ function helpAndVersionAreCommanders(): void {
     expect(`${e.code} ${e.exitCode}`).toBe("commander.helpDisplayed 0")
   }
   expect(help.out.startsWith("Usage: sitl-transmitter [options]\n")).toBe(true)
-  for (const flag of ["--list", "--pad", "--instance", "--port", "--host", "--rate", "--offset", "--sticks", "--throttle-rest", "--rudder-arm", "--go", "--fake-pad", "--exit-after", "--quiet", "--verbose", "--version", "--help"]) {
+  for (const flag of [
+    "--list",
+    "--pad",
+    "--instance",
+    "--port",
+    "--host",
+    "--rate",
+    "--offset",
+    "--sticks",
+    "--throttle-rest",
+    "--rudder-arm",
+    "--go",
+    "--fake-pad",
+    "--exit-after",
+    "--quiet",
+    "--verbose",
+    "--version",
+    "--help"
+  ]) {
     expect(help.out.includes(flag)).toBe(true)
   }
-  expect(help.out.includes("5  the UDP socket could not be made or the host not resolved")).toBe(true)
+  expect(
+    help.out.includes("5  the UDP socket could not be made or the host not resolved")
+  ).toBe(true)
   const version = new Probe()
   try {
     version.program.parse(["--version"])
@@ -170,11 +270,23 @@ describe("the command line", () => {
   it("takes --flag=value as well", theFlagMayBeWrittenWithAnEqualsSign)
   it("lets an explicit --port win over --instance", anExplicitPortWinsOverTheInstance)
   it("checks every range", theRangesAreChecked)
-  it("takes an instance up to 6003 (port 65531) and refuses 6004", anInstanceIsAcceptedWhilePortStaysUnder65535)
-  it("refuses --sticks outside 1..16, of the wrong count, and with duplicates", sticksOutsideOneToSixteenAndDuplicatesAreRefused)
+  it(
+    "takes an instance up to 6003 (port 65531) and refuses 6004",
+    anInstanceIsAcceptedWhilePortStaysUnder65535
+  )
+  it(
+    "refuses --sticks outside 1..16, of the wrong count, and with duplicates",
+    sticksOutsideOneToSixteenAndDuplicatesAreRefused
+  )
   it("takes the throttle rest as centre or low", theThrottleRestIsCentreOrLow)
-  it("takes --host as an IPv4 address or a name, and refuses a broadcast, a multicast, 0.0.0.0 and IPv6", aHostIsAnIpOrANameButNotABroadcastOrMulticast)
-  it("refuses a missing value, an unknown flag and a value on a flag without one, with suggestions", aMissingValueAnUnknownFlagAndAValueOnAFlagWithoutOneAreUsageErrors)
+  it(
+    "takes --host as an IPv4 address or a name, and refuses a broadcast, a multicast, 0.0.0.0 and IPv6",
+    aHostIsAnIpOrANameButNotABroadcastOrMulticast
+  )
+  it(
+    "refuses a missing value, an unknown flag and a value on a flag without one, with suggestions",
+    aMissingValueAnUnknownFlagAndAValueOnAFlagWithoutOneAreUsageErrors
+  )
   it("leaves --help and --version to commander", helpAndVersionAreCommanders)
   it("reads a pad index only in digits", digitsAreOnlyDigits)
 })

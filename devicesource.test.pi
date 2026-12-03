@@ -1,6 +1,6 @@
-// A real pad through pico-gamepad's fake system: the choice among pads, opening the SAME id again after a loss, and what a reading is.
+// A real pad through pikoc-gamepad's fake system: the choice among pads, opening the SAME id again after a loss, and what a reading is.
 import { describe, it, expect } from "std/test"
-import { FakeSystem, fakeInfo, listPads } from "padcom/pico-gamepad"
+import { FakeSystem, fakeInfo, listPads } from "padcom/pikoc-gamepad"
 import { DeviceSource, listLine, pickPad } from "./devicesource"
 
 const RADIO = "/dev/input/event11"
@@ -8,14 +8,38 @@ const OTHER = "/dev/input/event12"
 
 function two(): FakeSystem {
   const system = new FakeSystem()
-  system.plug(fakeInfo("OpenTX Radiomaster TX16S Joystick", 0x1209, 0x4f54, 8, 24, "00000000001B", "usb-0000:00:03.0-2.1/input0", RADIO))
-  system.plug(fakeInfo("Xbox Controller", 0x045e, 0x028e, 6, 11, "", "usb-0000:00:03.0-2.2/input0", OTHER))
+  system.plug(
+    fakeInfo(
+      "OpenTX Radiomaster TX16S Joystick",
+      0x1209,
+      0x4f54,
+      8,
+      24,
+      "00000000001B",
+      "usb-0000:00:03.0-2.1/input0",
+      RADIO
+    )
+  )
+  system.plug(
+    fakeInfo("Xbox Controller", 0x045e, 0x028e, 6, 11, "", "usb-0000:00:03.0-2.2/input0", OTHER)
+  )
   return system
 }
 
 async function theOnlyPadIsTheDefault(): Promise<void> throws Error {
   const system = new FakeSystem()
-  system.plug(fakeInfo("OpenTX Radiomaster TX16S Joystick", 0x1209, 0x4f54, 8, 24, "00000000001B", "usb-0000:00:03.0-2.1/input0", RADIO))
+  system.plug(
+    fakeInfo(
+      "OpenTX Radiomaster TX16S Joystick",
+      0x1209,
+      0x4f54,
+      8,
+      24,
+      "00000000001B",
+      "usb-0000:00:03.0-2.1/input0",
+      RADIO
+    )
+  )
   const pick = pickPad(await listPads(system), "")
   expect(`${pick.index} ${pick.problem} ${pick.code}`).toBe("0  0")
 }
@@ -44,14 +68,27 @@ async function aPadIsChosenByIndexByExactIdOrByAPartOfItsName(): Promise<void> t
 
 async function aTextThatMatchesSeveralPadsIsCodeTwo(): Promise<void> throws Error {
   const system = two()
-  system.plug(fakeInfo("Xbox Controller 2", 0x045e, 0x0b12, 6, 11, "", "usb-0000:00:03.0-2.3/input0", "/dev/input/event13"))
+  system.plug(
+    fakeInfo(
+      "Xbox Controller 2",
+      0x045e,
+      0x0b12,
+      6,
+      11,
+      "",
+      "usb-0000:00:03.0-2.3/input0",
+      "/dev/input/event13"
+    )
+  )
   const pick = pickPad(await listPads(system), "xbox")
   expect(`${pick.index} ${pick.code} ${pick.problem}`).toBe("-1 2 xbox matches 2 pads: use the index or the exact id")
 }
 
 async function aListLineHasTheIndexTheNameTheIdThePathAndTheSizes(): Promise<void> throws Error {
   const pads = await listPads(two())
-  expect(listLine(0, pads[0])).toBe("0: OpenTX Radiomaster TX16S Joystick  id 1209:4f54#00000000001B  /dev/input/event11  8 axes, 24 buttons")
+  expect(listLine(0, pads[0])).toBe(
+    "0: OpenTX Radiomaster TX16S Joystick  id 1209:4f54#00000000001B  /dev/input/event11  8 axes, 24 buttons"
+  )
 }
 
 async function aReadingIsTheAxesAndButtonsOfTheDevice(): Promise<void> throws Error {
@@ -76,7 +113,18 @@ async function anUnpluggedPadReadsNullAndTheSameIdIsOpenedAgainWhenItIsBack(): P
   expect(source.read(0) == null).toBe(true)
   expect(await source.open()).toBe("NO_PAD")
   // (plugged in again: at another path, the same id)
-  system.plug(fakeInfo("OpenTX Radiomaster TX16S Joystick", 0x1209, 0x4f54, 8, 24, "00000000001B", "usb-0000:00:03.0-2.1/input0", "/dev/input/event15"))
+  system.plug(
+    fakeInfo(
+      "OpenTX Radiomaster TX16S Joystick",
+      0x1209,
+      0x4f54,
+      8,
+      24,
+      "00000000001B",
+      "usb-0000:00:03.0-2.1/input0",
+      "/dev/input/event15"
+    )
+  )
   expect(await source.open()).toBe("")
   expect(source.read(0) != null).toBe(true)
 }
@@ -107,14 +155,29 @@ describe("choosing a pad", () => {
   it("takes the only pad when none is named", theOnlyPadIsTheDefault)
   it("asks for a choice (2) when there are several", severalPadsWithoutAChoiceIsCodeTwo)
   it("is code 3 with no pad at all", noPadsIsCodeThree)
-  it("takes an index, the exact id, or a part of the name in any case", aPadIsChosenByIndexByExactIdOrByAPartOfItsName)
+  it(
+    "takes an index, the exact id, or a part of the name in any case",
+    aPadIsChosenByIndexByExactIdOrByAPartOfItsName
+  )
   it("refuses a text that matches several", aTextThatMatchesSeveralPadsIsCodeTwo)
-  it("lists a pad with its index, name, id, path and sizes", aListLineHasTheIndexTheNameTheIdThePathAndTheSizes)
+  it(
+    "lists a pad with its index, name, id, path and sizes",
+    aListLineHasTheIndexTheNameTheIdThePathAndTheSizes
+  )
 })
 
 describe("a real pad", () => {
   it("reads the axes and buttons of the device", aReadingIsTheAxesAndButtonsOfTheDevice)
-  it("reads null once unplugged and is opened again, by the same id, at its new path", anUnpluggedPadReadsNullAndTheSameIdIsOpenedAgainWhenItIsBack)
-  it("never takes another pad for the one that went", aDifferentPadIsNeverTakenOverForTheOneThatWentAway)
-  it("says PERMISSION_DENIED until the access comes", aPadThatIsRefusedSaysPermissionDeniedAndOpensOnceTheAccessComes)
+  it(
+    "reads null once unplugged and is opened again, by the same id, at its new path",
+    anUnpluggedPadReadsNullAndTheSameIdIsOpenedAgainWhenItIsBack
+  )
+  it(
+    "never takes another pad for the one that went",
+    aDifferentPadIsNeverTakenOverForTheOneThatWentAway
+  )
+  it(
+    "says PERMISSION_DENIED until the access comes",
+    aPadThatIsRefusedSaysPermissionDeniedAndOpensOnceTheAccessComes
+  )
 })

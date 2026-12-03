@@ -1,7 +1,21 @@
 // The start gate and the run states (section 6 of the plan), driven by a clock the test moves.
 import { describe, it, expect } from "std/test"
 import { Layout } from "./channels"
-import { BAND, Config, GATE, LATE_MS, Machine, lateFor, READS, READY, Reading, SENDING, WAITING, neutralFrame, signed } from "./gate"
+import {
+  BAND,
+  Config,
+  GATE,
+  LATE_MS,
+  Machine,
+  lateFor,
+  READS,
+  READY,
+  Reading,
+  SENDING,
+  WAITING,
+  neutralFrame,
+  signed
+} from "./gate"
 import { Clock, axesAt, config, released, restingRadio, sendingMachine } from "./testing"
 
 function text(frame: int[]): string {
@@ -96,28 +110,40 @@ function theBandIsFifteenPercentEitherWay(): void {
   inside.tick(clock.advance(20), readingWith(0, 0.15))
   expect(inside.good).toBe(1)
   const outside = atTheGate()
-  expect(outside.tick(clock.advance(2000), readingWith(0, -0.16)).message).toBe("roll is not at the middle: -0.16")
+  expect(
+    outside.tick(clock.advance(2000), readingWith(0, -0.16)).message
+  ).toBe("roll is not at the middle: -0.16")
 }
 
 function aThrottleThatRestsLowMustBeAtTheBottom(): void {
   const clock = new Clock()
   const machine = atTheGate(true)
-  expect(machine.tick(clock.advance(2000), readingWith(5, 0.0, 0.0)).message).toBe("throttle is not at the bottom: +0.00")
-  expect(machine.tick(clock.advance(2000), readingWith(5, 0.0, -0.84)).message).toBe("throttle is not at the bottom: -0.84")
+  expect(
+    machine.tick(clock.advance(2000), readingWith(5, 0.0, 0.0)).message
+  ).toBe("throttle is not at the bottom: +0.00")
+  expect(
+    machine.tick(clock.advance(2000), readingWith(5, 0.0, -0.84)).message
+  ).toBe("throttle is not at the bottom: -0.84")
   machine.tick(clock.advance(20), readingWith(5, 0.0, -0.85))
   expect(machine.good).toBe(1)
   // (and a throttle that rests in the middle is not at rest at the bottom)
   const centred = atTheGate(false)
-  expect(centred.tick(clock.advance(2000), readingWith(5, 0.0, -1.0)).message).toBe("throttle is not in the middle: -1.00")
+  expect(
+    centred.tick(clock.advance(2000), readingWith(5, 0.0, -1.0)).message
+  ).toBe("throttle is not in the middle: -1.00")
 }
 
 function theGateSaysWhichStickIsOffOnceASecond(): void {
   const clock = new Clock()
   const machine = atTheGate()
-  expect(machine.tick(clock.advance(1000), readingWith(0, 0.5)).message).toBe("roll is not at the middle: +0.50")
+  expect(
+    machine.tick(clock.advance(1000), readingWith(0, 0.5)).message
+  ).toBe("roll is not at the middle: +0.50")
   expect(machine.tick(clock.advance(20), readingWith(0, 0.5)).message).toBe("")
   expect(machine.tick(clock.advance(900), readingWith(0, 0.5)).message).toBe("")
-  expect(machine.tick(clock.advance(100), readingWith(0, 0.5)).message).toBe("roll is not at the middle: +0.50")
+  expect(
+    machine.tick(clock.advance(100), readingWith(0, 0.5)).message
+  ).toBe("roll is not at the middle: +0.50")
 }
 
 function aSmallReadingIsNeverSaidAsPlusZero(): void {
@@ -132,11 +158,15 @@ function aStickOnAButtonOrNothingIsRefusedByName(): void {
   refused.start()
   const step = refused.tick(clock.advance(20), restingRadio())
   expect(step.kind).toBe("refused")
-  expect(step.message).toBe("yaw is on RC channel 12, which is not an axis of this pad (a button, or nothing): check --sticks and --offset")
+  expect(step.message).toBe(
+    "yaw is on RC channel 12, which is not an axis of this pad (a button, or nothing): check --sticks and --offset"
+  )
   expect(refused.problem()).toBe(step.message)
   // (and with an offset the first channels have no axis)
   const offset = new Machine(new Config(new Layout(8, 24, 2), [1, 2, 3, 4], false, false))
-  expect(offset.problem()).toBe("roll is on RC channel 1, which is not an axis of this pad (a button, or nothing): check --sticks and --offset")
+  expect(offset.problem()).toBe(
+    "roll is on RC channel 1, which is not an axis of this pad (a button, or nothing): check --sticks and --offset"
+  )
   expect(atTheGate().problem()).toBe("")
 }
 
@@ -144,7 +174,9 @@ function aReadingThatIsShorterThanTheLayoutIsOffTheMiddleNotZero(): void {
   const clock = new Clock()
   const machine = atTheGate()
   const short = new Reading([0.0, 0.0], released(24))
-  expect(machine.tick(clock.advance(2000), short).message).toBe("throttle is missing from the reading (the pad reports 2 axes)")
+  expect(machine.tick(clock.advance(2000), short).message).toBe(
+    "throttle is missing from the reading (the pad reports 2 axes)"
+  )
   for (let i = 0; i < 30; i++) {
     machine.tick(clock.advance(20), short)
   }
@@ -165,25 +197,37 @@ function theYawIsHeldToEightyPercentWhileTheThrottleIsAtTheBottom(): void {
   const clock = new Clock()
   const machine = sendingMachine(clock, true)
   const full = readingWith(3, 1.0, -1.0)
-  expect(text(machine.tick(clock.advance(20), full).frame).startsWith("1500,1500,1000,1900,")).toBe(true)
+  expect(
+    text(machine.tick(clock.advance(20), full).frame).startsWith("1500,1500,1000,1900,")
+  ).toBe(true)
   const other = readingWith(3, -1.0, -0.8)
-  expect(text(machine.tick(clock.advance(20), other).frame).startsWith("1500,1500,1100,1100,")).toBe(true)
+  expect(
+    text(machine.tick(clock.advance(20), other).frame).startsWith("1500,1500,1100,1100,")
+  ).toBe(true)
 }
 
 function theYawIsNotHeldWhileTheThrottleIsUp(): void {
   const clock = new Clock()
   const machine = sendingMachine(clock, true)
   const up = readingWith(3, 1.0, -0.79)
-  expect(text(machine.tick(clock.advance(20), up).frame).startsWith("1500,1500,1105,2000,")).toBe(true)
+  expect(
+    text(machine.tick(clock.advance(20), up).frame).startsWith("1500,1500,1105,2000,")
+  ).toBe(true)
   const centred = sendingMachine(clock, false)
-  expect(text(centred.tick(clock.advance(20), readingWith(3, 1.0, 0.0)).frame).startsWith("1500,1500,1500,2000,")).toBe(true)
+  expect(
+    text(
+      centred.tick(clock.advance(20), readingWith(3, 1.0, 0.0)).frame
+    ).startsWith("1500,1500,1500,2000,")
+  ).toBe(true)
 }
 
 function theRudderArmOptionLiftsTheHold(): void {
   const clock = new Clock()
   const machine = sendingMachine(clock, true, true)
   const full = readingWith(3, 1.0, -1.0)
-  expect(text(machine.tick(clock.advance(20), full).frame).startsWith("1500,1500,1000,2000,")).toBe(true)
+  expect(
+    text(machine.tick(clock.advance(20), full).frame).startsWith("1500,1500,1000,2000,")
+  ).toBe(true)
 }
 
 function everyFrameIsMadeOfAFreshReading(): void {
@@ -276,40 +320,79 @@ function aPadThatWasLostAtTheGateOrBeforeItOwesNothing(): void {
 }
 
 describe("the states", () => {
-  it("send nothing before the pad is open and the go is said", nothingIsSentBeforeThePadIsOpenedAndTheGoIsSaid)
-  it("send nothing at the gate until ten reads in a row are right", nothingIsSentAtTheGateUntilTenReadsInARowAreRight)
+  it(
+    "send nothing before the pad is open and the go is said",
+    nothingIsSentBeforeThePadIsOpenedAndTheGoIsSaid
+  )
+  it(
+    "send nothing at the gate until ten reads in a row are right",
+    nothingIsSentAtTheGateUntilTenReadsInARowAreRight
+  )
   it("start the count again on a read that is wrong", aReadThatIsWrongStartsTheCountAgain)
 })
 
 describe("the gate", () => {
   it("names each stick that is off, with its value", eachStickThatIsOffIsNamedWithItsValue)
   it("lets a stick be 15 % off the middle, and not more", theBandIsFifteenPercentEitherWay)
-  it("wants a throttle that rests low at the bottom, and one that rests in the middle in the middle", aThrottleThatRestsLowMustBeAtTheBottom)
+  it(
+    "wants a throttle that rests low at the bottom, and one that rests in the middle in the middle",
+    aThrottleThatRestsLowMustBeAtTheBottom
+  )
   it("says which stick is off once a second", theGateSaysWhichStickIsOffOnceASecond)
   it("never says a small reading as +0.00", aSmallReadingIsNeverSaidAsPlusZero)
-  it("refuses a stick that is on a button or on nothing, naming it", aStickOnAButtonOrNothingIsRefusedByName)
-  it("takes a reading shorter than the layout for off the middle, never for 0.0", aReadingThatIsShorterThanTheLayoutIsOffTheMiddleNotZero)
-  it("takes an axis lost while sending for a gap: neutral, and the gate again", aReadingThatLosesAnAxisWhileSendingIsAGap)
+  it(
+    "refuses a stick that is on a button or on nothing, naming it",
+    aStickOnAButtonOrNothingIsRefusedByName
+  )
+  it(
+    "takes a reading shorter than the layout for off the middle, never for 0.0",
+    aReadingThatIsShorterThanTheLayoutIsOffTheMiddleNotZero
+  )
+  it(
+    "takes an axis lost while sending for a gap: neutral, and the gate again",
+    aReadingThatLosesAnAxisWhileSendingIsAGap
+  )
 })
 
 describe("the frames", () => {
-  it("hold the yaw to 80 % while the throttle is at the bottom", theYawIsHeldToEightyPercentWhileTheThrottleIsAtTheBottom)
+  it(
+    "hold the yaw to 80 % while the throttle is at the bottom",
+    theYawIsHeldToEightyPercentWhileTheThrottleIsAtTheBottom
+  )
   it("do not hold it while the throttle is up", theYawIsNotHeldWhileTheThrottleIsUp)
   it("do not hold it with --rudder-arm", theRudderArmOptionLiftsTheHold)
   it("are made of a fresh reading every tick", everyFrameIsMadeOfAFreshReading)
 })
 
 describe("the neutral frame", () => {
-  it("has the sticks in the middle (the throttle by its rest) and every other channel at 0", theNeutralFrameHasTheSticksInTheMiddleAndEverythingElseAtZero)
+  it(
+    "has the sticks in the middle (the throttle by its rest) and every other channel at 0",
+    theNeutralFrameHasTheSticksInTheMiddleAndEverythingElseAtZero
+  )
   it("follows the channels of the sticks", theNeutralFrameFollowsTheSticksChannels)
 })
 
 describe("a gap or a loss", () => {
-  it("gives one neutral frame for a late tick, and the gate again", aLateTickGivesOneNeutralFrameAndTheGateAgain)
+  it(
+    "gives one neutral frame for a late tick, and the gate again",
+    aLateTickGivesOneNeutralFrameAndTheGateAgain
+  )
   it("does not take a tick exactly on the limit for late", aTickExactlyOnTheLimitIsNotLate)
-  it("allows three periods where the period is longer than 33 ms", theLimitIsThreePeriodsWhereThePeriodIsLong)
-  it("gives one neutral frame for a pad that went, then silence", anUnpluggedPadGivesOneNeutralFrameThenSilence)
+  it(
+    "allows three periods where the period is longer than 33 ms",
+    theLimitIsThreePeriodsWhereThePeriodIsLong
+  )
+  it(
+    "gives one neutral frame for a pad that went, then silence",
+    anUnpluggedPadGivesOneNeutralFrameThenSilence
+  )
   it("takes a failed read for a pad that went", aReadThatFailsIsTheSameAsAPadThatIsGone)
-  it("runs the gate again after a replug, without Enter", aReplugRunsTheGateAgainAndDoesNotAskForEnterAgain)
-  it("owes a neutral frame to nobody that was never given one", aPadThatWasLostAtTheGateOrBeforeItOwesNothing)
+  it(
+    "runs the gate again after a replug, without Enter",
+    aReplugRunsTheGateAgainAndDoesNotAskForEnterAgain
+  )
+  it(
+    "owes a neutral frame to nobody that was never given one",
+    aPadThatWasLostAtTheGateOrBeforeItOwesNothing
+  )
 })

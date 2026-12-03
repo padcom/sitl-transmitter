@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 env:
-  # The Pico the tests were written and run with: a literal, like pico-gamepad, pico-mavlink and pico-serialport.
-  PICO_VERSION: 0.10.1
+  # The Pikoc the tests were written and run with: a literal, like pikoc-gamepad, pikoc-mavlink and pikoc-serialport.
+  PIKOC_VERSION: 0.15.0
 
 jobs:
   ci:
@@ -31,31 +31,31 @@ jobs:
         # Explicitly bash, which GitHub runs with -eo pipefail: a failing test isn't hidden by tee.
         shell: bash
     steps:
-      # (pico fetches pico-gamepad and pico-commander itself, at the tags project.json pins)
+      # (pikoc fetches pikoc-gamepad and pikoc-commander itself, at the tags project.json pins)
       - uses: actions/checkout@v4
-      - name: Install the pinned Pico
+      - name: Install the pinned Pikoc
         env:
           GH_TOKEN: ${{ github.token }}
         # Fails the job if the release is missing: nothing below is optional.
         run: |
-          v=$PICO_VERSION
+          v=$PIKOC_VERSION
           case "${{ matrix.target }}" in windows-*) archive=zip ;; *) archive=tar.gz ;; esac
-          gh release download "v$v" -R padcom/pico-lang -p "pico-$v-${{ matrix.target }}.$archive" -D "$RUNNER_TEMP"
-          mkdir -p "$RUNNER_TEMP/pico"
+          gh release download "v$v" -R aplaline/pikoc -p "pikoc-$v-${{ matrix.target }}.$archive" -D "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/pikoc"
           if [ "$archive" = zip ]; then
-            unzip -q "$RUNNER_TEMP/pico-$v-${{ matrix.target }}.zip" -d "$RUNNER_TEMP/pico"
-            cygpath -w "$(dirname "$(find "$RUNNER_TEMP/pico" -type f -name pico.exe | head -1)")" >> "$GITHUB_PATH"
+            unzip -q "$RUNNER_TEMP/pikoc-$v-${{ matrix.target }}.zip" -d "$RUNNER_TEMP/pikoc"
+            cygpath -w "$(dirname "$(find "$RUNNER_TEMP/pikoc" -type f -name pikoc.exe | head -1)")" >> "$GITHUB_PATH"
           else
-            tar -xzf "$RUNNER_TEMP/pico-$v-${{ matrix.target }}.tar.gz" -C "$RUNNER_TEMP/pico"
-            dirname "$(find "$RUNNER_TEMP/pico" -type f -name pico -perm -u+x | head -1)" >> "$GITHUB_PATH"
+            tar -xzf "$RUNNER_TEMP/pikoc-$v-${{ matrix.target }}.tar.gz" -C "$RUNNER_TEMP/pikoc"
+            dirname "$(find "$RUNNER_TEMP/pikoc" -type f -name pikoc -perm -u+x | head -1)" >> "$GITHUB_PATH"
           fi
       - name: Format
         run: |
-          pico --version
-          pico fmt --check .
+          pikoc --version
+          pikoc fmt --check .
       - name: Lint
         if: ${{ matrix.linux }}
-        run: pico lint .
+        run: pikoc lint .
       # Off Linux the signal calls (libc's sigprocmask, isatty) can't be checked: signals.linux.pi names C calls that other systems lack;
       # there signals.pi stands in (nothing blocked, stdin not a terminal), and that is what is linted and built.
       - name: Lint (without the Linux-only files)
@@ -64,11 +64,11 @@ jobs:
           echo "::warning::signals.linux.pi and signals.linux.test.pi aren't linted on ${{ matrix.target }}: Linux only."
           # (every .pi file except the *.linux.* ones: a new file is picked up by itself)
           files=$(ls *.pi | grep -v '\.linux\.')
-          pico lint $files
+          pikoc lint $files
       - name: Tests
         if: ${{ matrix.linux }}
         run: |
-          pico test . | tee "$RUNNER_TEMP/test.log"
+          pikoc test . | tee "$RUNNER_TEMP/test.log"
           bash .github/tests-ran.sh "$RUNNER_TEMP/test.log"
       - name: Tests (without the Linux-only files)
         if: ${{ !matrix.linux }}
@@ -76,7 +76,7 @@ jobs:
           echo "::warning::signals.linux.test.pi is skipped on ${{ matrix.target }}: it needs Linux."
           # (every *.test.pi except the *.linux.* ones: a new test file is picked up by itself)
           files=$(ls *.test.pi | grep -v '\.linux\.')
-          pico test $files | tee "$RUNNER_TEMP/test.log"
+          pikoc test $files | tee "$RUNNER_TEMP/test.log"
           bash .github/tests-ran.sh "$RUNNER_TEMP/test.log"
       - name: The program builds
-        run: pico build main.pi -o "$RUNNER_TEMP/sitl-transmitter${{ startsWith(matrix.target, 'windows') && '.exe' || '' }}"
+        run: pikoc build main.pi -o "$RUNNER_TEMP/sitl-transmitter${{ startsWith(matrix.target, 'windows') && '.exe' || '' }}"

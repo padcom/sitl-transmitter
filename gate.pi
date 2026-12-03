@@ -212,7 +212,9 @@ export class Machine {
       const throttle = i == 2
       const fine = if (throttle) throttleRests(v) else Math.abs(v) <= BAND
       if (!fine) {
-        const place = if (throttle) (if (config.throttleLow) "at the bottom" else "in the middle") else "at the middle"
+        const place = if (throttle) (
+          if (config.throttleLow) "at the bottom" else "in the middle"
+        ) else "at the middle"
         return `${STICKS[i]} is not ${place}: ${signed(v)}`
       }
     }
@@ -258,7 +260,13 @@ export class Machine {
     const throttleIndex = config.layout.axisOf(config.sticks[2])
     const throttle = reading.axes[throttleIndex]
     const held = !config.rudderArm && throttle <= BOTTOM
-    const frame = frameOf(config.layout, reading.axes, reading.buttons, config.sticks[3], if (held) YAW_LIMIT else 1.0)
+    const frame = frameOf(
+      config.layout,
+      reading.axes,
+      reading.buttons,
+      config.sticks[3],
+      if (held) YAW_LIMIT else 1.0
+    )
     lastFrameAt = now
     sentAny = true
     frames += 1
