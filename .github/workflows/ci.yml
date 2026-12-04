@@ -10,7 +10,7 @@ permissions:
 
 env:
   # The Pikoc the tests were written and run with: a literal, like pikoc-gamepad, pikoc-mavlink and pikoc-serialport.
-  PIKOC_VERSION: 0.15.0
+  PIKOC_VERSION: 0.15.1
 
 jobs:
   ci:
