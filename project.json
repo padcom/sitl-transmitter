@@ -5,7 +5,7 @@
   "dependencies": {
     "padcom/pikoc-gamepad": {
       "git": "https://github.com/aplaline/pikoc-gamepad",
-      "tag": "v0.2.0"
+      "tag": "v0.3.0"
     },
     "padcom/pikoc-commander": {
       "git": "https://github.com/aplaline/pikoc-commander",
