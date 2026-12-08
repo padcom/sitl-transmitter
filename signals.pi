@@ -1,5 +1,5 @@
-// Signals and the terminal check where the program cannot run a pad (it has no gamepad backend outside Linux): nothing is blocked, nothing
-// is ever pending, and stdin is not taken for a terminal (so a start needs --go). The same names as signals.linux.pi.
+// Signals and the terminal check where the program cannot run a pad (it has no gamepad backend outside Linux and macOS): nothing is blocked, nothing
+// is ever pending, and stdin is not taken for a terminal (so a start needs --go). The same names as signals.linux.pi and signals.macos.pi.
 export const SIGHUP: int = 1
 export const SIGINT: int = 2
 export const SIGTERM: int = 15

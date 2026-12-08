@@ -6,7 +6,7 @@ receiver would, to SITL's UDP RC input. SITL keeps the last values for ever (its
 timeout), so the vehicle behaves as if a transmitter were switched on; **the vehicle's own `RCMAP_*`, `RCn_REVERSED`, `RCn_DZ` and
 `RCn_MIN/TRIM/MAX` do all the role mapping, inversion and dead zones.** There is **no mapping, no calibration and no profile** here.
 
-**What it is not:** it cannot fly the app's built-in simulator (that has no RC input), it is Linux only (pikoc-gamepad's only backend),
+**What it is not:** it cannot fly the app's built-in simulator (that has no RC input), it runs on Linux and macOS (pikoc-gamepad's backends),
 and it knows nothing of the vehicle: not its mode, not whether it is armed or on the ground.
 
 ## Build
@@ -82,9 +82,9 @@ hold: do not rely on it where that matters.
 
 ### Ending
 
-`q` + Enter, the end of input at a terminal, `--exit-after <s>`, and **Ctrl-C / `kill` (SIGINT, SIGTERM, SIGHUP) on Linux** end it
+`q` + Enter, the end of input at a terminal, `--exit-after <s>`, and **Ctrl-C / `kill` (SIGINT, SIGTERM, SIGHUP) on Linux and macOS** end it
 with **the neutral frame sent twice, 20 ms apart**. (Pikoc cannot catch a signal, so the program blocks them and looks for one every
-20 ms; `signals.linux.test.pi` is the proof that a blocked signal sent to the process does not end it. The look happens between ticks, so while
+20 ms; `signals.linux.test.pi` and `signals.macos.test.pi` are the proof that a blocked signal sent to the process does not end it. The look happens between ticks, so while
 the program waits in a name lookup (`--host`) or in the two-second retry of a pad that the desktop has not yet given access to, **Ctrl-C does
 nothing until that wait is over**; nothing has been sent by then.) **A run that never passed the
 gate owes no neutral frame**: it has touched nothing in SITL, so it sends nothing at the end. `kill -9`, a crash or a power cut
@@ -162,7 +162,7 @@ sitl-transmitter --fake-pad examples/hover.jsonl --go --exit-after 10
 
 `pikoc fmt --check . && pikoc lint . && pikoc test .`. No hardware is needed: the pad is pikoc-gamepad's fake system or a script, the
 network is the loopback address with a receiver of the tests' own, and the loop runs on a clock that only moves when it waits. CI runs
-them on Linux (x64, arm64), macOS and Windows with a literal `PIKOC_VERSION` (`signals.linux.pi`, the one Linux-only file, is replaced off Linux by `signals.pi`).
+them on Linux (x64, arm64), macOS and Windows with a literal `PIKOC_VERSION` (`signals.linux.pi` and `signals.macos.pi` are replaced elsewhere by `signals.pi`).
 
 ## License
 
